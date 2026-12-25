@@ -1,0 +1,4 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><title>映场 · 延迟校准</title>
+<style>body{margin:0;background:#101529;color:white;font:16px/1.65 system-ui;text-align:center}output{display:block;background:#171d32;font:700 13vw/1.45 monospace;color:#84f3da}section{max-width:640px;margin:24px auto;padding:0 22px;text-align:left}input,button{font:inherit;padding:8px;border:0;border-radius:6px}button{background:#84f3da}input{width:9em}b{color:#84f3da}</style>
+<output></output><section><h2>测量观众看到画面的延迟</h2><p>把上方时钟通过窗口采集放进测试直播画面，裁掉下方说明。手机静音打开观众端。用另一台设备同时拍到电脑原时钟和手机里的直播时钟，或将观众端放在电脑旁边同时截取两者。不要把观众端窗口采进直播。</p><p>按照片输入两个北京时间，格式为时分秒加一位小数。间隔一会儿再测，建议测 3 次。</p>
+<input aria-label="电脑" placeholder="电脑 11:01:20.3"> <input aria-label="观众" placeholder="观众 11:01:10.1"> <button>记一次</button><p id="msg"></p><b id="result"></b><p>结果只对当前设备、线路和时段有参考价值。不会修改原始时间或自动移到其他场次。</p></section><script src="/clock.js"></script></html>

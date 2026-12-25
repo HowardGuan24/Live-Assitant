@@ -1,0 +1,9 @@
+我的直播/
+.DS_Store
+__pycache__/
+*.pyc
+.venv/
+.env*
+*.log
+*.onnx
+*.part

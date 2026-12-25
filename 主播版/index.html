@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>映场 · 主播版</title>
+    <link rel="stylesheet" href="/studio.css" />
+  </head>
+  <body>
+    <header>
+      <div class="bar">
+        <b class="logo"
+          ><svg viewBox="0 0 36 36" width="33" height="33">
+            <rect x="1" y="1" width="34" height="34" rx="11" fill="#654cec" />
+            <path
+              d="M10 15v8m5-13v16m5-13v11m5-8v5"
+              stroke="white"
+              stroke-width="3.3"
+              stroke-linecap="round"
+            /></svg
+          >映场</b
+        ><span class="grow"></span
+        ><button class="flat" id="account">复盘方式</button
+        ><button id="past">我的直播</button>
+      </div>
+    </header>
+    <main>
+      <div id="warn" hidden role="alert"></div>
+      <div id="setup">
+        <select id="platformSelect" aria-label="直播平台" style="font:inherit;color:#354665;border:1px solid #d7dee8;background:white;border-radius:7px;padding:6px 10px"><option value="">通用录制</option><option value="douyin">抖音</option><option value="bili">B 站</option></select><h1>直播画面在哪个窗口？</h1>
+        <p>
+          使用抖音直播伴侣或微信客户端，请选「直播窗口」。映场只在这台 Mac
+          上录制，不会替你开播。
+        </p>
+        <div class="grid">
+          <section>
+            <div class="options">
+              <button data-mode="tab">
+                <svg viewBox="0 0 24 24">
+                  <rect x="2" y="3" width="20" height="14" rx="2" />
+                  <path d="M12 17v4M7 21h10" /></svg
+                ><span><b>Chrome 标签页</b><small>采集网页原声</small></span>
+              </button>
+              <button data-mode="window">
+                <svg viewBox="0 0 24 24">
+                  <rect x="2" y="6" width="14" height="12" rx="2" />
+                  <path d="m16 10 6-4v12l-6-4" /></svg
+                ><span><b>直播窗口</b><small>窗口 + Mac 麦克风</small></span>
+              </button>
+              <button data-mode="mic">
+                <svg viewBox="0 0 24 24">
+                  <rect x="9" y="2" width="6" height="13" rx="3" />
+                  <path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3" /></svg
+                ><span><b>只录我的声音</b><small>Mac 麦克风录音</small></span>
+              </button>
+            </div>
+            <div id="instructions"></div>
+            <p><a href="/clock.html" target="_blank" rel="noopener">测试直播延迟 ↗</a></p>
+            <button class="primary wide" id="go">开始录音</button>
+            <div class="row secondary">
+              <button class="flat" id="fileBtn">已有录音或录像</button
+              ><span>·</span
+              ><button class="flat" id="textBtn">截图、流量表或文字</button>
+            </div>
+            <input
+              type="file"
+              accept="audio/*,video/*,.webm,.mkv"
+              hidden
+              id="upload"
+            />
+          </section>
+          <aside><section>
+            <div class="over">第一次用映场？</div>
+            <h2>90 秒试播演练</h2>
+            <p>拿起手边的东西，跟着提示试讲。只录麦克风，弹幕和流量由系统模拟。</p>
+            <button id="practice" class="primary wide">开始试播</button>
+            <p><small>90 秒后自动生成报告，无需开播。</small></p>
+          </section></aside>
+        </div>
+        <p class="muted" id="storage">
+          音视频留在本机。点击右上角「复盘方式」，选择如何分析发言、弹幕和流量。
+        </p>
+      </div>
+      <div id="record" hidden>
+        <section class="center">
+          <div class="live" id="label">准备中</div>
+          <h1 id="timer">00:00</h1>
+          <video id="preview" muted playsinline hidden></video
+          ><canvas width="640" height="90" id="meter"></canvas>
+          <h2 id="stage" hidden></h2><p id="level">说一句话，检查音量。</p>
+          <button class="primary stop" id="end">结束并生成报告</button>
+          <p id="liveTip" class="muted">
+            下播后保留直播伴侣复盘页，映场会自动同步抖音数据。
+          </p>
+        </section>
+      </div>
+      <div id="busy" hidden>
+        <section class="center">
+          <div class="spin"></div>
+          <h2 id="doing"></h2>
+          <p id="info"></p>
+        </section>
+      </div>
+      <div id="report" hidden></div>
+      <div id="review" hidden>
+        <div class="between">
+          <h1 id="heading">导入数据</h1>
+          <div class="row">
+            <button id="saveText">导出文字</button
+            ><button id="new">新场次</button>
+          </div>
+        </div>
+        <p id="sessionName"></p>
+        <section id="traffic"></section>
+<details id="chartBox" hidden><summary>用 Codex 读抖音「观众进出」截图</summary>
+<p>在抖音复盘图上点一个时刻，截下带数字的提示框。请先裁掉头像、昵称和无关内容。可多次添加同一场的不同时间点。</p>
+<input type="file" accept="image/png,image/jpeg,image/webp" id="picture">
+<div id="picPanel" hidden><img id="picView" alt="将发送的截图"><p>点击读图会把上面整张预览图发送给你登录的 Codex。识别后请先核对，不会自动写入。</p>
+<button id="readChart" class="primary">发送此图给 Codex 读数</button><div id="picRows"></div></div></details><div id="playbox">
+          <video controls playsinline preload="metadata" id="player"></video
+          ><audio controls preload="metadata" id="audio"></audio>
+        </div>
+        <div id="outcome" hidden></div>
+        <section id="draft">
+          <div class="between">
+            <h2>本场原话</h2>
+            <button id="retry" hidden>重新转写</button>
+          </div>
+          <p>
+            核对价格和商品名，删去不希望发送的内容。每行一段，行首时间可选。
+          </p>
+          <details id="pending" hidden><summary></summary><div></div></details><textarea
+            id="lines"
+            spellcheck="false"
+            placeholder="00:00 欢迎来到直播间……&#10;00:12 今天先看这两款有什么区别。"
+          ></textarea>
+          <details id="screenText">
+            <summary>从录屏找观看数据和评论（可选）</summary>
+            <p>
+              每约 30 秒用 Mac 本机识别一帧，最多 360
+              帧。画面内容可能重复或误识别，建议先核对。只选需要的行，去掉昵称。在线数只能看净变化，无法拆出实际进出。
+            </p>
+            <button id="scan">读取录屏文字</button>
+            <div id="choices"></div>
+            <div id="checked" hidden>
+              <p>下方是你选择的摘录，先删去姓名等敏感信息，再加入复盘。</p>
+              <textarea id="extract"></textarea
+              ><button id="accept">加入复盘材料</button>
+            </div>
+          </details>
+          <details id="extras">
+            <summary>补充进出人数和弹幕（可选）</summary>
+            <p>
+              用开播后的相对时间，流量每 30 或 60
+              秒一行。图表展示所有时段。发送前可核对进出数据与评论摘录。
+            </p>
+            <div class="attach">
+              <label
+                >流量 CSV<input type="file" accept=".csv" id="numbers" /><small
+                  >时间、进入人数、离开人数或在线人数</small
+                ></label
+              ><label
+                >弹幕 CSV<input type="file" accept=".csv" id="chats" /><small
+                  >时间、内容</small
+                ></label
+              >
+            </div>
+            <button id="calc">生成时段摘要</button>
+          </details>
+          <div id="extraPreview"></div>
+          <div class="row foot">
+            <small id="disclose"
+              >复盘材料包含文字、时间和流量数据，不含音视频。</small
+            ><button id="localSave">仅保存</button
+            ><button class="primary" id="send">生成复盘</button>
+          </div>
+        </section>
+      </div>
+    </main>
+    <dialog id="box">
+      <div class="between">
+        <h2 id="bt"></h2>
+        <button id="close">关闭</button>
+      </div>
+      <div id="bd"></div>
+    </dialog>
+    <script src="/engine.js"></script>
+    <script src="/report.js"></script>
+    <script src="/studio.js"></script>
+  </body>
+</html>
