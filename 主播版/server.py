@@ -105,7 +105,7 @@ def finish_recording(folder,auto,douyin):
         return
     if get(folder).get('practice'):
         rehearsal(folder)
-    elif WINDOWS or get(folder).get('platform')=='bili':
+    elif WINDOWS or get(folder).get('platform') in ('bili','wx'):
         d=get(folder)
         if d['mode'] in ('window','tab','file') and Path(d['file']).suffix.lower() in ('.webm','.mov','.mp4','.mkv'):
             update(folder,state='syncing',progress='正在识别弹幕和在线人数。')
@@ -305,7 +305,7 @@ class Handler(BaseHTTPRequestHandler):
                 mode=arg['mode'];ext=arg.get('ext','webm')
                 if ext not in ('mp3','wav','mp4','mov','webm','m4a','mkv','aac','ogg','flac'):raise ValueError('此格式暂不支持，请使用 MP4、WebM 或常见音频格式。')
                 d=dict(id=sid,state='recording',title=time.strftime('%m-%d %H:%M')+' · '+{'mic':'麦克风','tab':'网页录制','window':'直播窗口','file':'本地回放','text':'文本复盘'}[mode],mode=mode,file='' if mode=='text' else '原始.'+ext,lines=[],error='',result=None,signals=[])
-                if arg.get('platform') in ('douyin','bili'):
+                if arg.get('platform') in ('douyin','bili','wx'):
                     d['platform']=arg['platform']
                     if d['platform']=='bili':d['title']+=' · B站'
                 if mode=='mic' and arg.get('practice') is True:
@@ -316,7 +316,7 @@ class Handler(BaseHTTPRequestHandler):
                 if op[0]=='read':return self.answer(d)
                 if folder in tasks:raise ValueError('请等待当前步骤完成。')
                 if WINDOWS and op[0]=='sync':raise ValueError('请在报告里导入流量表。')
-                if op[0]=='sync' and d.get('platform')=='bili':raise ValueError('B站场次不读取抖音数据。')
+                if op[0]=='sync' and d.get('platform') in ('bili','wx'):raise ValueError('只有抖音场次可以同步抖音数据。')
                 if op[0]=='flow-import':
                     if not WINDOWS or d.get('platform')=='bili' or d['state']!='ready' or not d['file']:
                         raise ValueError('请先完成录制或导入。')
@@ -363,8 +363,8 @@ if __name__=='__main__':
         if json.load(urllib.request.urlopen(URL+'/health',timeout=2)).get('name')!='yingchang-live-v2':raise
         http=None
     if '--quiet' not in sys.argv:
-        if WINDOWS:webbrowser.open(URL+'/?platform=douyin')
-        elif subprocess.run(['open','-a','Google Chrome',URL+'/?platform=douyin']).returncode:webbrowser.open(URL)
+        if WINDOWS:webbrowser.open(URL+'/')
+        elif subprocess.run(['open','-a','Google Chrome',URL+'/']).returncode:webbrowser.open(URL)
     if http:
         for p in STORE.glob('*/复盘.json'):
             try:

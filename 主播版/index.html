@@ -21,17 +21,23 @@
           >映场</b
         ><span class="grow"></span
         ><button class="flat" id="account">复盘方式</button
-        ><button id="past">我的直播</button>
+        ><button id="past" hidden>我的直播</button>
       </div>
     </header>
     <main>
       <div id="warn" hidden role="alert"></div>
-      <div id="setup">
-        <select id="platformSelect" aria-label="直播平台" style="font:inherit;color:#354665;border:1px solid #d7dee8;background:white;border-radius:7px;padding:6px 10px"><option value="">通用录制</option><option value="douyin">抖音</option><option value="bili">B 站</option></select><h1>直播画面在哪个窗口？</h1>
-        <p>
-          使用抖音直播伴侣或微信客户端，请选「直播窗口」。映场只在这台 Mac
-          上录制，不会替你开播。
-        </p>
+      <nav id="platformSelect" aria-label="直播平台" hidden>
+        <h1>选择直播平台</h1>
+        <div class="platforms">
+          <a href="/?platform=wx"><svg viewBox="0 0 48 48" aria-hidden="true" class="wx"><path d="M24 24C15 9 5 14 6 25s10 10 18-1 17-14 18-3-10 16-18 3Z" fill="none" stroke="white" stroke-width="4.5"/></svg>视频号</a>
+          <a href="/?platform=bili"><svg viewBox="0 0 48 48" aria-hidden="true" class="bili" fill="none" stroke="white" stroke-width="3.3" stroke-linecap="round"><rect x="8" y="15" width="32" height="23" rx="6"/><path d="M15 8l7 7m11-7-7 7m-9 9v5m14-5v5"/></svg>B 站</a>
+          <a href="/?platform=douyin"><svg viewBox="0 0 48 48" aria-hidden="true" class="dy"><path id="note" d="M24 9v21a5 5 0 1 1-5-5v-6a11 11 0 1 0 11 11V20q4 3 9 3v-6q-8 0-9-8Z" fill="#28eced" transform="translate(-2 -1)"/><path d="M24 9v21a5 5 0 1 1-5-5v-6a11 11 0 1 0 11 11V20q4 3 9 3v-6q-8 0-9-8Z" fill="#fe2c55" transform="translate(2 1)"/><path d="M24 9v21a5 5 0 1 1-5-5v-6a11 11 0 1 0 11 11V20q4 3 9 3v-6q-8 0-9-8Z" fill="white"/></svg>抖音</a>
+        </div>
+      </nav>
+      <div id="setup" hidden>
+        <a class="backPlatforms" href="/">‹ 切换平台</a>
+        <h1>录下视频号直播</h1>
+        <p>打开微信视频号直播窗口，保留画面和评论区。</p>
         <div class="grid">
           <section>
             <div class="options">

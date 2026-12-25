@@ -17,6 +17,10 @@ let mode = "tab",
   unlock = null,
   players = [];
 function show(id) {
+  const home=id==="setup" && !platform;
+  $("platformSelect").hidden=!home;
+  $("past").hidden=home;
+  if(home)id="platformSelect";
   for (let k of ["setup", "record", "busy", "review","report"]) $(k).hidden = k !== id;
   document.body.classList.toggle("reporting",id==="report")
   if(id!=="report")$("report").replaceChildren()
@@ -92,9 +96,13 @@ document
   .forEach((b) => (b.onclick = () => choose(b.dataset.mode)));
 const selectedPlatform=new URLSearchParams(location.search).get('platform')
 const douyin=selectedPlatform==='douyin', bili=selectedPlatform==='bili'
-const platform=bili?'bili':douyin?'douyin':''
-$('platformSelect').value=platform
-$('platformSelect').onchange=e=>location.assign(e.target.value?'/?platform='+e.target.value:'/')
+const platform=bili?'bili':douyin?'douyin':selectedPlatform==='wx'?'wx':''
+if(platform==='wx'){
+ document.querySelector('[data-mode="window"] b').textContent='视频号直播窗口'
+ modes.window[0]='选择视频号窗口'
+ modes.window[1]='在微信中打开视频号直播，确认能看到评论。'
+ $('liveTip').textContent='下播后点击「结束并生成报告」。'
+}
 if(bili){
  document.querySelector('#setup h1').textContent='录下 B 站直播姬'
  document.querySelector('#setup p').textContent='录制主播发言和弹幕，下播后回看观众提问和主播回应。'
@@ -115,7 +123,7 @@ if(douyin){
 if(winHost&&douyin){
  modes.window[3]='确认预览和音量后开播。下播后点「结束并生成报告」，可在报告里导入流量表。';
 }
-choose((douyin||bili)?'window':'tab');
+choose('window');
 show("setup");
 function manualMode(){return !auth || auth.provider==='manual'}
 async function status() {
@@ -132,10 +140,10 @@ $("account").onclick = async () => {
   if(busy)return warn('请等待本场处理完成。')
   try{
     await status()
-    box("复盘方式",'<p>可直接复制材料给自己的 AI，或选用已登录的命令行工具，在下播后自动分析发言、弹幕和流量。</p>'+
-      auth.providers.map(x=>'<button class="hist" data-provider="'+x.key+'" '+(x.available?'':'disabled')+'>'+esc(x.label)+'<span>'+
-        (x.key===auth.provider?'当前使用':x.available?'选择':'未检测到')+'</span></button>').join('')+
-      '<p>自动分析使用所选工具的账号和额度。不会自动切换到其他服务。</p>')
+    box("复盘方式",'<p>录制、转写和弹幕识别都在本机完成。切换 AI 只影响后续分析，已有报告保持不变。</p>'+
+      auth.providers.map(x=>'<button class="hist" data-provider="'+x.key+'" '+(x.available?'':'disabled')+'>'+'<span class="agentName">'+esc(x.label)+'<small>'+(x.key==='manual'?'适用任意 AI，复制材料后粘贴回复':x.key==='codex'?'自动复盘，支持读取抖音流量截图':'自动复盘，需登录命令行工具')+'</small></span><span>'+
+        (x.available?(x.key===auth.provider?'当前使用':'选择'):'未检测到')+'</span></button>').join('')+
+      '<p>自动复盘会将发言、弹幕和流量数据交给所选 AI，使用对应账号的额度。</p>')
     $("bd").querySelectorAll('[data-provider]').forEach(b=>b.onclick=async()=>{
       try{await api('provider',{key:b.dataset.provider});await status();warn();$("box").close()}
       catch(e){$("box").close();warn(e.message)}
@@ -465,7 +473,7 @@ async function follow(d) {
         ? "完成后整理本场数据。"
         : "正在整理值得回听的原话和下次可直接使用的说法。",
     );
-    if(d.state==="syncing")waiting(winHost||d.platform==="bili"?"正在识别弹幕":"正在同步抖音复盘",d.progress||"请稍等");
+    if(d.state==="syncing")waiting(winHost||d.platform==='wx'||d.platform==="bili"?"正在识别弹幕":"正在同步抖音复盘",d.progress||"请稍等");
     sessionTimer = setTimeout(async () => {
       try {
         await follow(await api("read", { id: d.id }));

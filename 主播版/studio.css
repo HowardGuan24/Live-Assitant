@@ -669,3 +669,27 @@ video#replay{display:block;width:100%;aspect-ratio:16/9;background:#17202c}
 .curveModes{display:flex;gap:14px}
 .curveModes button{font-size:14px;border:none;border-bottom:2px solid transparent;background:none;padding:4px 0;color:#637184;border-radius:0}
 .curveModes button[aria-pressed=true]{color:#175bd6;border-color:currentColor}
+
+/* 平台选择 */
+#platformSelect {max-width:800px;margin:clamp(70px,20vh,220px) auto 0;text-align:center}
+#platformSelect h1 {margin:0 0 34px;font-size:26px;letter-spacing:.02em}
+.platforms {display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.platforms a {display:flex;align-items:center;justify-content:center;flex-direction:column;gap:17px;background:white;border:1px solid #e0e3ec;border-radius:18px;min-height:190px;font-size:19px;font-weight:600;color:#202134;text-decoration:none;box-shadow:0 3px 8px #24234504;transition:border-color .15s,box-shadow .15s}
+.platforms a:hover,.platforms a:focus-visible {border-color:#8570ed;box-shadow:0 6px 22px #4835bf12}
+.platforms svg {width:56px;height:56px;border-radius:15px}
+.platforms .wx {background:#ff9626}
+.platforms .bili {background:#00a6da}
+.platforms .dy {background:#15151a}
+.backPlatforms {display:inline-block;margin-top:24px;color:#585a71;text-decoration:none}
+.backPlatforms:hover {color:#6047da}
+.hist[data-provider] {align-items:center;text-align:left;gap:12px}
+.hist[data-provider]:disabled {cursor:not-allowed}
+.agentName small {display:block;font-size:13px;font-weight:400;color:#646b80;margin-top:4px}
+.hist[data-provider]>span:last-child {white-space:nowrap}
+@media(max-width:600px){
+ #platformSelect {margin-top:10vh}
+ #platformSelect h1 {font-size:22px;margin-bottom:22px}
+ .platforms {grid-template-columns:1fr;gap:12px}
+ .platforms a {flex-direction:row;justify-content:flex-start;min-height:86px;padding-left:26px}
+ .platforms svg {width:44px;height:44px;border-radius:12px}
+}

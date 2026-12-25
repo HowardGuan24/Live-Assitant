@@ -13,7 +13,7 @@ function renderReport(d){
   let viewingOnline=sampled
   const audienceLabel=r=>Number.isFinite(r.on)?'在线 '+num(r.on)+' 人':'在线 —'
   const windows=document.documentElement.dataset.windows==='1'
-  const isBili=d.platform==='bili'||(!windows&&chatOnly)
+  const isBili=d.platform==='bili'||(!d.platform&&!windows&&chatOnly)
   const canImport=windows&&!isBili&&d.file&&!d.practice&&d.state==='ready'
   const start=aligned?.start??0
   const time=t=>aligned&&!chatOnly&&!source.relative&&!source.simulated?new Date(Math.round(t+start)*1000).toISOString().slice(11,19):tm(t)
@@ -31,7 +31,7 @@ function renderReport(d){
     return a.slice(0,digits)+' – '+b.slice(a.slice(0,10)===b.slice(0,10)?11:0,digits)+' 北京时间'
   }
   const duration=aligned?aligned.end-start:undefined
-  const canSync=!windows&&!isBili&&live && d.state==='ready' && !source
+  const canSync=d.platform!=='wx'&&!windows&&!isBili&&live && d.state==='ready' && !source
   const mediaTag=audio?'audio':'video'
   const clips=(ai?.points||[]).map(p=>({p,l:d.lines.find(l=>l.id===p.id)})).filter(x=>x.l)
   const moments=ai?.moments||[]
@@ -76,7 +76,7 @@ function renderReport(d){
     player.src='/play/'+d.id
     player.onloadedmetadata=player.ondurationchange
   }
-  $('another').onclick=()=>{player?.pause();history.replaceState(null,'',douyin?'/?platform=douyin':'/');$('new').click()}
+  $('another').onclick=()=>{player?.pause();location.assign('/')}
   if(canImport){
     $('importFlow').onclick=()=>$('csvFlow').click()
     $('csvFlow').onchange=async event=>{
