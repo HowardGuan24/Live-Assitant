@@ -357,12 +357,21 @@ class Handler(BaseHTTPRequestHandler):
 
 if __name__=='__main__':
     os.umask(0o077)
+    import argparse
+    from coach import verify_agent
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--agent',choices=providers.LABELS)
+    parser.add_argument('--quiet',action='store_true')
+    args=parser.parse_args()
     try:http=ThreadingHTTPServer(('127.0.0.1',PORT),Handler)
     except OSError:
         import urllib.request
         if json.load(urllib.request.urlopen(URL+'/health',timeout=2)).get('name')!='yingchang-live-v2':raise
         http=None
-    if '--quiet' not in sys.argv:
+    if http:
+        if args.agent:os.environ["YING_AGENT"]="manual"
+        providers.configure_deployer(args.agent,verify_agent)
+    if not args.quiet:
         if WINDOWS:webbrowser.open(URL+'/')
         elif subprocess.run(['open','-a','Google Chrome',URL+'/']).returncode:webbrowser.open(URL)
     if http:

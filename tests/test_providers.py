@@ -17,6 +17,35 @@ class Providers(TestCase):
         self.patcher.start()
         self.addCleanup(self.patcher.stop)
 
+    def test_deployer_only_on_first_launch(self):
+        with patch('providers.command',return_value=['test']), patch('coach.verify_agent') as probe:
+            for key in ('claude','codebuddy','codex'):
+                with self.subTest(key=key):
+                    providers.CONFIG.unlink(missing_ok=True)
+                    probe.reset_mock()
+                    providers.configure_deployer(key,probe)
+                    self.assertEqual(providers.selected(),key)
+                    providers.choose('manual')
+                    providers.configure_deployer(key,probe)
+                    self.assertEqual(providers.selected(),'manual')
+                    probe.assert_called_once_with(key)
+
+    def test_no_guess_and_missing_command(self):
+        with patch('providers.command',return_value=[]), patch('coach.verify_agent') as probe:
+            for key in (None,'claude','unsupported','manual'):
+                providers.configure_deployer(key,probe)
+                self.assertEqual(providers.selected(),'manual')
+            probe.assert_not_called()
+
+    def test_failed_probe_can_retry(self):
+        with patch('providers.command',return_value=['test']), patch('coach.call') as call:
+            call.side_effect=[ValueError(),{'status':'wrong'},{'status':'ok'}]
+            for expected in ('manual','manual','claude'):
+                providers.configure_deployer('claude',coach.verify_agent)
+                self.assertEqual(providers.selected(),expected)
+                self.assertEqual(call.call_args.kwargs,{'key':'claude'})
+                self.assertEqual(call.call_args.args[0],{})
+
     def test_manual_no_cli(self):
         with patch('shutil.which',return_value=None), patch('subprocess.run') as proc:
             providers.choose('manual')

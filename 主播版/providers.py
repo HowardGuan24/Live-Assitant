@@ -44,6 +44,28 @@ def choose(key):
     with tempfile.NamedTemporaryFile(mode='w',dir=STORE,delete=False) as f:f.write(key)
     os.replace(f.name,CONFIG)
 
+def configure_deployer(key, probe):
+    """Only an explicit first launch may set the default. Never replace a user choice."""
+    if not key or CONFIG.exists():
+        return
+    if key != 'manual':
+        try:
+            if key not in PACKAGES or not command(key):
+                raise ValueError
+            print("正在验证 "+LABELS[key]+" 的连接…",flush=True)
+            probe(key)
+        except (OSError, ValueError, subprocess.SubprocessError):
+            print('未能验证部署助手。请检查安装、登录和额度，暂用「复制给 AI」。', flush=True)
+            return
+    # A user may have chosen another provider while the probe was running.
+    STORE.mkdir(parents=True, exist_ok=True)
+    try:
+        with CONFIG.open('x', encoding='utf-8') as f:
+            f.write(key)
+    except FileExistsError:
+        return
+    print('复盘方式已保存：'+LABELS[key], flush=True)
+
 def check(value,form):
     kind=form['type']
     if kind=='object' and type(value) is dict and value.keys()==form['properties'].keys():

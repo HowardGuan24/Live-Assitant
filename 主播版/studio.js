@@ -129,8 +129,10 @@ function manualMode(){return !auth || auth.provider==='manual'}
 async function status() {
   auth = await api("status");
   const provider=auth.providers.find(x=>x.key===auth.provider)
-  $("account").textContent = "复盘方式 · "+provider.label;
-  $("account").classList.toggle("ok",provider.available)
+  $("account").textContent = provider.label;
+  $("account").classList.toggle("ok",provider.available && !manualMode())
+  $("account").title = provider.available ? "切换复盘助手" : "未检测到该助手，点击切换"
+  $("account").setAttribute("aria-label",provider.label+"，"+$("account").title)
   $("chartBox").hidden=auth.provider!=='codex'
   $("send").textContent=manualMode()?'复制给 AI':'生成复盘'
   if($('tryAI'))$('tryAI').textContent=manualMode()?'复制给 AI':'生成复盘'

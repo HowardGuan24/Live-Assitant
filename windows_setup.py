@@ -93,6 +93,7 @@ def main():
     parser.add_argument("--check", action="store_true")
     parser.add_argument("--verify", action="store_true")
     parser.add_argument("--quiet", action="store_true")
+    parser.add_argument("--agent", choices=("manual","codex","claude","codebuddy"))
     args = parser.parse_args()
     os.chdir(ROOT)
     os.environ.update(PYTHONDONTWRITEBYTECODE="1", PYTHONUTF8="1", PYTHONIOENCODING="utf-8", YING_WINDOWS="1", YING_MODELS=str(MODELS))
@@ -102,7 +103,7 @@ def main():
     if args.check or args.verify:
         check(args.verify)
         return 0
-    return subprocess.call([str(PY), "-B", str(APP / "server.py"), *(["--quiet"] if args.quiet else [])])
+    return subprocess.call([str(PY), "-B", str(APP / "server.py"), *(["--quiet"] if args.quiet else []), *(["--agent",args.agent] if args.agent else [])])
 
 if __name__ == "__main__":
     try:
