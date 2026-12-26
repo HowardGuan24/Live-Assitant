@@ -68,6 +68,8 @@ def configure_deployer(key, probe):
 
 def check(value,form):
     kind=form['type']
+    if 'enum' in form and value not in form['enum']:
+        raise ValueError('片段或发言编号不在本次候选中。')
     if kind=='object' and type(value) is dict and value.keys()==form['properties'].keys():
         for k,v in value.items():check(v,form['properties'][k])
     elif kind=='array' and type(value) is list:

@@ -40,7 +40,10 @@ function renderReport(d){
     const link=Number.isFinite(demo)?'<button class="demoLink" data-clip="'+demo+'">听示范 '+tm(demo)+' ↗</button>':''
     const quote=note.chat_quote
     const chat=Number.isFinite(quote?.t)?'<button class="chatQuote" data-clip="'+quote.t+'">弹幕 '+tm(quote.t)+'　'+esc(quote.msg)+'</button>':''
-    return chat+'<p>'+esc(note.observation)+link+'</p><div class="alternative"><b>'+(link?'示范后补一句':'下次说')+'</b>'+esc(note.rewrite)+'</div>'
+    const action=note.action?.trim()?'<p><b>建议　</b>'+esc(note.action)+'</p>':''
+    const label='action' in note?'可以这样说':link?'示范后补一句':'下次说'
+    const example=note.rewrite?.trim()?'<div class="alternative"><b>'+label+'</b>'+esc(note.rewrite)+'</div>':''
+    return chat+'<p>'+esc(note.observation)+link+'</p>'+action+example
   }
   function card(m){
     const line=d.lines.find(l=>l.id===m.id)

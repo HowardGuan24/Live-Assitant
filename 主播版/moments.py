@@ -13,7 +13,7 @@ def relative(row,start):
         return t+86400 if t < -43200 else t
     return row['t']
 
-def select(source,lines):
+def intervals(source):
     rows=source['flow']
     sync=source.get('aligned') or {}
     start=sync.get('start',0)
@@ -37,6 +37,13 @@ def select(source,lines):
         spans.append(dict(index=i,t=lo,end=hi,enter=a,leave=b,online=on,after=after,estimated=estimated,
                           comments=comments if comments is not None else len(chats),unit='人评论' if comments is not None else '条弹幕',
                           full=(hi-lo==step)))
+        if r.get('avgOn') is not None:spans[-1]['average_online']=r['avgOn']
+        if r.get('sampleAt') is not None:spans[-1]['sample_at']=r['sampleAt']
+    return spans,step
+
+def select(source,lines):
+    spans,step=intervals(source)
+    duration=spans[-1]['end'] if spans else 0
     seconds=sum(x['end']-x['t'] for x in spans)
     cap=limit(seconds)
     ranked=[]
@@ -60,7 +67,7 @@ def select(source,lines):
         else:kind='互动高峰'
         words=[l for l in lines if x['t']<=l['t']<x['end'] and len(l['text'].strip())>=3]
         if not words:continue
-        ranked.append(dict(x,kind=kind,score=round(max(a,b,c)+0.2*(a+b+c-max(a,b,c)),2),words=words[:32]))
+        ranked.append(dict(x,kind=kind,score=round(max(a,b,c)+0.2*(a+b+c-max(a,b,c)),2),words=words))
     waves=[]
     for item in ranked:
         if waves and waves[-1][-1]['end']==item['t'] and item['kind']==waves[-1][-1]['kind']:

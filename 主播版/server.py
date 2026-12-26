@@ -71,7 +71,7 @@ def generate(folder):
         update(folder,state='failed',error='未检出清晰语音。')
         return
     update(folder,state='thinking',progress='')
-    payload=dict(lines=d['lines'],signals=d['signals'])
+    payload=dict(lines=d['lines'],signals=d['signals'],synthetic=bool(d.get('synthetic')))
     try:
         if not any(s.get('aligned') and s.get('flow') for s in payload['signals']) and len(json.dumps(payload,ensure_ascii=False))>165000:
             raise ValueError('本场内容超出单次分析长度。')
@@ -347,7 +347,7 @@ class Handler(BaseHTTPRequestHandler):
                     update(folder,lines=[dict(id=i+1,text=x['text'].strip(),t=x['t']) for i,x in enumerate(lines)],state='ready',signals=arg.get('signals',[]),result=None,error='')
                 elif op[0]=='analyze':
                     if d['state']!='ready' or not (d['lines'] or d['signals']):raise ValueError('缺少复盘数据。')
-                    payload=dict(lines=d['lines'],signals=d['signals'])
+                    payload=dict(lines=d['lines'],signals=d['signals'],synthetic=bool(d.get('synthetic')))
                     if not any(s.get('aligned') and s.get('flow') for s in payload['signals']) and len(json.dumps(payload,ensure_ascii=False))>165000:raise ValueError('本场文字过长，请分段复盘。')
                     start(folder,'thinking',lambda:generate(folder))
                 else:raise ValueError('无效操作。')

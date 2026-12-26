@@ -694,7 +694,7 @@ $("calc").onclick = async () => {
         if(!/^\d+$/.test(v))throw Error('在线人数应为非负整数。')
         x.on=+v
       })
-      out.push({flow:rows,text:'流量表 · 每 '+step+' 秒，按录制起点对齐。'+(onlyOnline?'缺少离开记录。':'')})
+      out.push({flow:rows,step,relative:true,text:'流量表 · 每 '+step+' 秒，按录制起点对齐。'+(onlyOnline?'缺少离开记录。':'')})
 
       for (let k of ["a", "b"]) {
         let r = ranks(rows, k, 1)[0];
@@ -714,11 +714,24 @@ $("calc").onclick = async () => {
     if (c) {
       let cs = texts(await c.text(), "chats"),
         map = new Map();
+      const events=cs.map(x=>({t:x.t,msg:x.text}))
+      const traffic=out.find(s=>s.flow)
+      if(traffic){
+        const end=traffic.flow.length*traffic.step
+        if(events.at(-1).t>=end)throw Error('弹幕时间超出流量表范围，请检查两张表的录制起点。')
+        traffic.aligned={start:0,end,events}
+      }
       cs.forEach((x) => {
         let t = Math.floor(x.t / 30) * 30;
         if (!map.has(t)) map.set(t, []);
         map.get(t).push(x.text);
       });
+      if(!traffic){
+        const end=(Math.floor(events.at(-1).t/30)+1)*30
+        if(end>86400)throw Error('请检查弹幕时间，单场最长 24 小时。')
+        const flow=Array.from({length:end/30},(_,i)=>({t:i*30,messages:map.get(i*30)?.length||0}))
+        out.push({flow,step:30,relative:true,chatOnly:true,aligned:{start:0,end,events},text:'弹幕记录 · 每 30 秒统计'})
+      }
       let [t, v] = [...map].sort((a, b) => b[1].length - a[1].length)[0];
       out.push({
         text:
@@ -828,7 +841,8 @@ function drawAudience(){
    }
  }
  if(!rows.length){box.insertAdjacentHTML('beforeend','<p>进入、离开均未提供。仅有录音或观看数截图时无法还原进出。</p><small>抖音直播伴侣 → 直播回放分析 → 观众进出。支持导入进入和在线两列，缺少离开时保留空白。</small>');return}
- if(s.aligned)showAligned(box,s)
+ if(s.chatOnly){box.innerHTML='<h2>观众互动</h2><p>已导入 '+s.aligned.events.length+' 条弹幕</p>';return}
+ if(s.aligned&&!s.relative)showAligned(box,s)
  let valid=k=>rows.filter(x=>Number.isFinite(x[k])),all=k=>s.snapshot?valid(k).length>0:valid(k).length===rows.length,best=k=>all(k)&&ranks(rows,k,1)[0]
  let kset=[['a','进入','#6047da'],['b','离开','#cc503c'],['on','在线','#158774']]
  let max=Math.max(1,...rows.flatMap(x=>[x.a,x.b,x.on]))
