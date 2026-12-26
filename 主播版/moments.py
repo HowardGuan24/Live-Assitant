@@ -36,7 +36,7 @@ def select(source,lines):
         comments=r.get('commenters')
         spans.append(dict(index=i,t=lo,end=hi,enter=a,leave=b,online=on,after=after,estimated=estimated,
                           comments=comments if comments is not None else len(chats),unit='人评论' if comments is not None else '条弹幕',
-                          chat=[e['msg'][:80] for e in chats[:6]],full=(hi-lo==step)))
+                          full=(hi-lo==step)))
     seconds=sum(x['end']-x['t'] for x in spans)
     cap=limit(seconds)
     ranked=[]

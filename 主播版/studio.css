@@ -695,3 +695,8 @@ video#replay{display:block;width:100%;aspect-ratio:16/9;background:#17202c}
  .platforms a {flex-direction:row;justify-content:flex-start;min-height:86px;padding-left:26px}
  .platforms svg {width:44px;height:44px;border-radius:12px}
 }
+
+.moment .demoLink {margin-left:6px;padding:0;border:0;background:none;color:#175bd6;font:inherit;white-space:nowrap}
+.moment .demoLink:hover {text-decoration:underline}
+.moment .chatQuote {padding:4px 0;border:0;background:none;text-align:left;white-space:normal;overflow-wrap:anywhere;color:#475672;font-size:14px}
+.moment .chatQuote:hover {color:#175bd6;text-decoration:underline}

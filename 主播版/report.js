@@ -35,12 +35,19 @@ function renderReport(d){
   const mediaTag=audio?'audio':'video'
   const clips=(ai?.points||[]).map(p=>({p,l:d.lines.find(l=>l.id===p.id)})).filter(x=>x.l)
   const moments=ai?.moments||[]
+  function advice(note){
+    const demo=note.demo_after
+    const link=Number.isFinite(demo)?'<button class="demoLink" data-clip="'+demo+'">听示范 '+tm(demo)+' ↗</button>':''
+    const quote=note.chat_quote
+    const chat=Number.isFinite(quote?.t)?'<button class="chatQuote" data-clip="'+quote.t+'">弹幕 '+tm(quote.t)+'　'+esc(quote.msg)+'</button>':''
+    return chat+'<p>'+esc(note.observation)+link+'</p><div class="alternative"><b>'+(link?'示范后补一句':'下次说')+'</b>'+esc(note.rewrite)+'</div>'
+  }
   function card(m){
     const line=d.lines.find(l=>l.id===m.id)
     if(!line)return ''
     const stats=[m.enter!=null?'进入 '+m.enter:null,m.leave!=null?(m.estimated?'估算离开 ':'离开 ')+m.leave:null,m.comments?m.comments+' '+m.unit:null].filter(Boolean).join('　')
     const tone=['流失高峰','进出异常'].includes(m.kind)?'loss':'gain'
-    return '<article class="moment '+tone+'"><div class="momentHead"><b>'+esc(m.kind)+'</b><small>'+tm(m.t)+' – '+tm(m.end)+'</small><button data-clip="'+line.t+'">回看原话 ↗</button></div><div class="evidence">'+esc(stats)+'</div><q>'+esc(line.text)+'</q><p>'+esc(m.observation)+'</p><div class="alternative"><b>下次说</b>'+esc(m.rewrite)+'</div></article>'
+    return '<article class="moment '+tone+'"><div class="momentHead"><b>'+esc(m.kind)+'</b><small>'+tm(m.t)+' – '+tm(m.end)+'</small><button data-clip="'+line.t+'">回看原话 ↗</button></div><div class="evidence">'+esc(stats)+'</div><q>'+esc(line.text)+'</q>'+advice(m)+'</article>'
   }
   const featured=moments.length?'<div class="momentList recommendations">'+moments.map(card).join('')+'</div>':''
   host.innerHTML=`
@@ -273,7 +280,7 @@ function renderReport(d){
       panel.innerHTML=chosen.map(x=>{
         const note=picked[x.t].note
         const w=x.words.find(l=>l.id===note?.id)||x.words[0]
-        const detail=note?'<p>'+esc(note.observation)+'</p><div class="alternative"><b>下次说</b>'+esc(note.rewrite)+'</div>':pending.has(x.t)?'<p>正在分析发言…</p>':online?'<button class="pickRetry" data-retry="'+x.t+'">重新分析</button>':''
+        const detail=note?advice(note):pending.has(x.t)?'<p>正在分析发言…</p>':online?'<button class="pickRetry" data-retry="'+x.t+'">重新分析</button>':''
         return '<article class="moment"><div class="momentHead"><b>自选</b><small>'+tm(x.t)+' – '+tm(x.end)+'</small><button data-clip="'+w.t+'">回看原话 ↗</button><button data-drop="'+x.t+'" aria-label="移除 '+tm(x.t)+'">移除</button></div><div class="evidence">'+stats(x)+'</div><q>'+esc(w.text)+'</q>'+detail+'</article>'
       }).join('')
     }

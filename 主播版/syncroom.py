@@ -83,7 +83,7 @@ def _scroll_matches(previous,current):
     _,links,shift=max((align(d) for d in {0}|{dy for _,_,dy,_ in pairs}),key=lambda r:r[0])
     return links,shift
 
-def messages(samples):
+def messages(samples, final_rows=()):
     from collections import Counter
     tracks=[]
     previous=[]
@@ -109,6 +109,18 @@ def messages(samples):
                 if 0<=y<=1 and all(abs(r['y']-y)>old['h']*.6 for r in current):
                     current.append(dict(old,y=y,gap=True))
         previous=current
+    # A static last screen may have been removed by mpdecimate. Confirm only
+    # an existing weak track, never add or retime a message from the last frame.
+    remaining=_chat_rows(final_rows)
+    for row in previous:
+        tr=row['track']
+        if row.get('gap') or tr['strong'] or not row['valid'] or not row['msg']:continue
+        if sum(tr['votes'].values())!=1:continue
+        match=next((r for r in remaining if r['who']==row['who'] and r['msg']==row['msg']
+                    and abs(r['y']-row['y'])<.03),None)
+        if match:
+            remaining.remove(match)
+            tr['votes'][row['msg']]+=1
     events=[]
     for tr in tracks:
         if tr['t']==0 or not tr['valid']:continue
@@ -117,16 +129,43 @@ def messages(samples):
         events.append(dict(t=tr['t'],msg=msg or '〔表情或内容未识别，请回看〕',uncertain=not msg))
     return events
 
+CHAT_FPS=3
+CHAT_CROP='crop=iw*0.24:ih*0.38:iw*0.75:ih*0.50'
+
+def _adaptive_frames(files):
+    """Use all changed frames around bursts, one per quiet second otherwise."""
+    groups={}
+    for f in files:
+        groups.setdefault(int(f.stem)//CHAT_FPS,[]).append(f)
+    fast={s+d for s,part in groups.items() if len(part)==CHAT_FPS for d in (-1,0,1)}
+    return [f for s,part in groups.items() for f in (part if s in fast or s==0 else part[-1:])]
+
+def _final_rows(media,tmp):
+    # A different scale gives the recognizer a second look without lowering
+    # confidence thresholds. A non-seekable recording must still yield results.
+    path=Path(tmp)/'last.png'
+    try:
+        subprocess.run(['ffmpeg','-nostdin','-loglevel','error','-sseof','-1','-i',str(media),
+                        '-vf',CHAT_CROP+',scale=900:-2','-fps_mode','passthrough','-update','1',
+                        str(path)],timeout=15,check=True)
+        if path.exists():
+            return next(iter(read_boxes([path])),[])
+    except (OSError,ValueError,subprocess.SubprocessError):
+        pass
+    return []
+
 def extract(media):
     with tempfile.TemporaryDirectory() as tmp:
-        filt='fps=1,crop=iw*0.24:ih*0.38:iw*0.75:ih*0.50,mpdecimate=hi=1600:lo=600:frac=0.02,scale=760:-2'
+        filt=f'fps={CHAT_FPS},{CHAT_CROP},mpdecimate=hi=1600:lo=600:frac=0.02,scale=760:-2'
         subprocess.run(['ffmpeg','-nostdin','-loglevel','error','-i',str(media),'-vf',filt,'-fps_mode','vfr','-frame_pts','1',tmp+'/%06d.png'],timeout=1200,check=True)
-        files=sorted(Path(tmp).glob('*.png'))
+        files=_adaptive_frames(sorted(Path(tmp).glob('*.png')))
         samples=[]
         for i in range(0,len(files),100):
             part=files[i:i+100]
-            samples.extend((int(f.stem),rows) for f,rows in zip(part,read_boxes(part)))
-        return messages(samples)
+            samples.extend((int(f.stem)/CHAT_FPS,rows) for f,rows in zip(part,read_boxes(part)))
+        weak=samples and any(r['valid'] and r['msg'] and r['confidence']<.8
+                             for r in _chat_rows(samples[-1][1]))
+        return messages(samples,_final_rows(media,tmp) if weak else ())
 
 def synchronize(folder,d,progress):
     if d['mode'] not in ('window','mic','tab') or not d['file']:raise ValueError('请使用映场现场录制的场次。')
